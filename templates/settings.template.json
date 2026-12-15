@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Read|Grep|NotebookRead|Edit|Write|NotebookEdit|MultiEdit|Agent|Task",
+        "hooks": [{"type": "command", "command": "{{PY}} \"{{HOOK_DIR}}/guard.py\""}]
+      }
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "{{PY}} \"{{HOOK_DIR}}/auto_handoff.py\""}]}
+    ],
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "{{PY}} \"{{HOOK_DIR}}/handoff_inject.py\""}]}
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Bash(sudo *)", "Bash(rm -rf /*)", "Bash(git push --force *)", "Bash(git push -f *)",
+      "PowerShell(sudo *)", "PowerShell(rm -rf /*)", "PowerShell(git push --force *)", "PowerShell(git push -f *)",
+      "Read(**/SECRETS*)", "Read(**/SECRETS.md)", "Read(**/.env*)", "Read(**/.credentials.json)"
+    ]
+  }
+}

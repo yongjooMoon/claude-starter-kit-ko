@@ -1,0 +1,11 @@
+SECRETS*.md
+SECRETS*
+.env
+.env.*
+.claude/hooks/guard_err.log
+.claude/hooks/state/
+*.bak-*
+.claude/handoff/*.local.md
+.claude/hooks/*_err.log
+__pycache__/
+*.pyc
