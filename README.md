@@ -23,7 +23,7 @@ Claude asks at most 3 questions, creates the files, and checks its own work. Exi
 - Ledger: one line per finished task, readable by every session.
 
 ## Docs (Korean)
-- `docs/CLAUDE_GUIDE_KO.pdf` full guide, `docs/CHEATSHEET_KO.md`, `docs/QA_KO.md`, `docs/ORCA_GUIDE_KO.pdf` (Orca desktop app).
+- `docs/CLAUDE_GUIDE_KO.pdf` full guide, `docs/CHEATSHEET_KO.md`, `docs/QA_KO.md`, plus a PDF guide for the desktop app in `docs/`.
 - Self-test of the hook: `py -3 payload/.claude/hooks/test_guard.py` (expects `60/60 passed`).
 
 ## Limits
