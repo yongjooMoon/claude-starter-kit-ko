@@ -358,7 +358,8 @@ def test_no_orca():
     kit_file("docs")
     word = "or" + "ca"
     root = kit_root()
-    for d, _, names in os.walk(root):
+    for d, dirs, names in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".git"]
         for n in names:
             if n == "test_guard.py" or n.endswith(".pyc"):
                 continue
