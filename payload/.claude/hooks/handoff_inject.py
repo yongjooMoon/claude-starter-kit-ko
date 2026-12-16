@@ -1,6 +1,6 @@
 """SessionStart hook: inject .claude/handoff/<worktree>.md (main checkout = main) and the last 20 finished-work ledger entries (.claude/ledger of the main checkout). If this worktree has none,
 list the other handoffs' title lines so the user can say which one to take over. Fail-open but visible (systemMessage).
-Also (main only, every start, off: env CLAUDE_AUTO_UPDATE=0): updates the plugins ponytail and caveman and the graphify package when a newer version
+Also (main only, every start, off: env CLAUDE_AUTO_UPDATE=0): updates the plugins ponytail and caveman and the graphify package (pip in this interpreter, or a uv tool) when a newer version
 exists, and reports what changed in one systemMessage. A new version applies after the next restart."""
 import sys, json, os, subprocess, shutil, threading
 
@@ -54,6 +54,12 @@ def _gver():
     return out.strip() if rc == 0 else None
 
 
+def _first_ver(out):
+    """`graphify --version` prints `graphify X.Y.Z` first; warnings may follow."""
+    w = (out.strip().splitlines() or [""])[0].split()
+    return w[-1] if w else None
+
+
 def updates():
     """Update installed plugins and graphify; returns one note per change. Installs nothing new. Network and failures are silent."""
     if os.environ.get("CLAUDE_AUTO_UPDATE") == "0":
@@ -66,13 +72,21 @@ def updates():
             notes.append("%s updated" % name)
 
     def graphify():
-        before = _gver()
+        before, how = _gver(), "pip"
+        if not before:  # not in this interpreter: a uv tool install has the `graphify` command on PATH
+            rc, out = _sh(["graphify", "--version"], 20)
+            before, how = (_first_ver(out) if rc == 0 else None), "uv"
         if not before:
             return
-        _sh([sys.executable, "-m", "pip", "install", "-U", "graphifyy", "-q"], 60)
-        after = _gver()
+        if how == "pip":
+            _sh([sys.executable, "-m", "pip", "install", "-U", "graphifyy", "-q"], 60)
+            after = _gver()
+        else:
+            _sh(([shutil.which("uv")] if shutil.which("uv") else [sys.executable, "-m", "uv"]) + ["tool", "upgrade", "graphifyy"], 60)
+            rc, out = _sh(["graphify", "--version"], 20)
+            after = _first_ver(out) if rc == 0 else None
         if after and after != before:
-            _sh([sys.executable, "-m", "graphify", "install", "--platform", "claude"], 30)
+            _sh(["graphify" if how == "uv" else sys.executable] + ([] if how == "uv" else ["-m", "graphify"]) + ["install", "--platform", "claude"], 30)
             notes.append("graphify %s -> %s" % (before, after))
     jobs = [threading.Thread(target=plugin, args=(p,)) for p in PLUGINS if shutil.which("claude")] + [threading.Thread(target=graphify)]
     for j in jobs:

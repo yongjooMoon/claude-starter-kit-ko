@@ -627,6 +627,11 @@ def test_context_notice_once_per_session():
     os.remove(os.path.join(HERE, "state", "ctx_" + ev["session_id"]))
 
 
+def test_graphify_cli_version_parse():
+    import handoff_inject
+    assert handoff_inject._first_ver("graphify 0.9.130\n  warning: x 1.2\n") =="0.9.130" and handoff_inject._first_ver("") is None
+
+
 def test_updates_off_switch():
     import handoff_inject
     os.environ["CLAUDE_AUTO_UPDATE"] = "0"
