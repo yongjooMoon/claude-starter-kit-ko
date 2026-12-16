@@ -527,7 +527,7 @@ def _git(*a, cwd):
 
 def test_guard_default_config():
     c = json.load(open(os.path.join(HERE, "guard_config.json"), encoding="utf-8"))
-    assert c["agent_cap_total"] == 20 and c["agent_cap_per_type"] == 8 and "context_warn_tokens" not in c
+    assert c["agent_cap_total"] == 20 and c["agent_cap_per_type"] == 8 and c["context_warn_tokens"] == 150000
     assert [run(agent("c1"), c) for _ in range(9)] == ["allow"] * 8 + ["deny"]
     assert [run(agent("c2", "t%d" % i), c) for i in range(21)] == ["allow"] * 20 + ["deny"]
 
@@ -610,6 +610,30 @@ def test_ledger_shared_across_worktrees_and_concurrent():
     ps = [subprocess.Popen([sys.executable, "-c", code, HERE, wt if k % 2 else main, str(k)]) for k in range(6)]
     assert all([p.wait() == 0 for p in ps]), "writer process failed"
     assert len(os.listdir(helpers.ledger_dir(main))) == 2 + 30 + 240, len(os.listdir(helpers.ledger_dir(main)))
+
+
+def test_context_notice_once_per_session():
+    import auto_handoff, tempfile
+    d = tempfile.mkdtemp()
+    tp = os.path.join(d, "t.jsonl")
+    def line(tok, side=False):
+        return json.dumps({"type": "assistant", "isSidechain": side, "message": {"usage": {"input_tokens": 10, "cache_read_input_tokens": tok, "cache_creation_input_tokens": 5}}}) + "\n"
+    open(tp, "w").write(line(1000) + line(900000, side=True))
+    ev = {"transcript_path": tp, "session_id": "ctxtest-" + os.path.basename(d), "cwd": d}
+    assert auto_handoff.context_tokens(tp) == 1015 and auto_handoff.context_notice(ev, tp) is None   # short; subagent turn ignored
+    open(tp, "a").write(line(200000))
+    out = auto_handoff.context_notice(ev, tp)
+    assert out and "200k" in out["systemMessage"] and auto_handoff.context_notice(ev, tp) is None     # warns once only
+    os.remove(os.path.join(HERE, "state", "ctx_" + ev["session_id"]))
+
+
+def test_updates_off_switch():
+    import handoff_inject
+    os.environ["CLAUDE_AUTO_UPDATE"] = "0"
+    try:
+        assert handoff_inject.updates() == []
+    finally:
+        del os.environ["CLAUDE_AUTO_UPDATE"]
 
 
 def test_auto_handoff_blocks_once_after_work():

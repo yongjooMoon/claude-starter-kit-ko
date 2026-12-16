@@ -1,1 +1,1 @@
-{"agent_cap_total": 20, "agent_cap_per_type": 8, "auto_handoff_min_edits": 3, "ask_patterns": []}
+{"agent_cap_total": 20, "agent_cap_per_type": 8, "auto_handoff_min_edits": 3, "context_warn_tokens": 150000, "ask_patterns": []}

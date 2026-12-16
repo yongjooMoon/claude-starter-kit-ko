@@ -259,7 +259,7 @@ def selftest(w):
 
     def call(script, ev):
         r = subprocess.run([py, os.path.join(h, script)], input=json.dumps(ev), capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=30)
+                           timeout=30, env=dict(os.environ, CLAUDE_AUTO_UPDATE="0"))
         return r.stdout
     res["guard.py"] = '"deny"' in call("guard.py", {"tool_name": "Bash", "tool_input": {"command": "git push --force"}, "cwd": w})
     res["auto_handoff.py"] = subprocess.run([py, os.path.join(h, "auto_handoff.py")], input=json.dumps({"cwd": w}), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).returncode == 0

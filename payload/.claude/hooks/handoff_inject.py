@@ -1,6 +1,8 @@
 """SessionStart hook: inject .claude/handoff/<worktree>.md (main checkout = main) and the last 20 finished-work ledger entries (.claude/ledger of the main checkout). If this worktree has none,
-list the other handoffs' title lines so the user can say which one to take over. Fail-open but visible (systemMessage)."""
-import sys, json, os
+list the other handoffs' title lines so the user can say which one to take over. Fail-open but visible (systemMessage).
+Also (main only, every start, off: env CLAUDE_AUTO_UPDATE=0): updates the plugins ponytail and caveman and the graphify package when a newer version
+exists, and reports what changed in one systemMessage. A new version applies after the next restart."""
+import sys, json, os, subprocess, shutil, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -36,13 +38,66 @@ def _handoff(proj):
             "then write your own with skill `handoff`." % (name, "\n".join(others)))
 
 
+PLUGINS = ("ponytail@ponytail", "caveman@caveman")
+
+
+def _sh(cmd, t=40):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=t)
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    except Exception:
+        return 1, ""
+
+
+def _gver():
+    rc, out = _sh([sys.executable, "-c", "import importlib.metadata as m;print(m.version('graphifyy'))"], 20)
+    return out.strip() if rc == 0 else None
+
+
+def updates():
+    """Update installed plugins and graphify; returns one note per change. Installs nothing new. Network and failures are silent."""
+    if os.environ.get("CLAUDE_AUTO_UPDATE") == "0":
+        return []
+    notes = []
+
+    def plugin(name):
+        rc, out = _sh([shutil.which("claude"), "plugin", "update", name])
+        if rc == 0 and "\u2714" in out and "already" not in out:
+            notes.append("%s updated" % name)
+
+    def graphify():
+        before = _gver()
+        if not before:
+            return
+        _sh([sys.executable, "-m", "pip", "install", "-U", "graphifyy", "-q"], 60)
+        after = _gver()
+        if after and after != before:
+            _sh([sys.executable, "-m", "graphify", "install", "--platform", "claude"], 30)
+            notes.append("graphify %s -> %s" % (before, after))
+    jobs = [threading.Thread(target=plugin, args=(p,)) for p in PLUGINS if shutil.which("claude")] + [threading.Thread(target=graphify)]
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join(70)
+    return notes
+
+
 if __name__ == "__main__":
     try:
         sys.stdin.reconfigure(encoding="utf-8")
         ev = json.load(sys.stdin)
         msg = build(ev.get("cwd"))
+        out = {}
         if msg:
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": msg}}))
+            out["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": msg}
+        try:
+            notes = updates()
+        except Exception:
+            notes = []
+        if notes:
+            out["systemMessage"] = "Updated: %s. Restart the session to use the new version. / 업데이트됨: %s. 새 버전은 세션을 다시 시작하면 적용됩니다." % ("; ".join(notes), "; ".join(notes))
+        if out:
+            print(json.dumps(out))
     except Exception as e:
         try:
             open(os.path.join(HERE, "handoff_inject_err.log"), "a", encoding="utf-8").write(repr(e) + "\n")
