@@ -28,8 +28,8 @@ Copy the tree <KIT>/payload/ into <W> (Read + Write tools; copy files as is) in 
 2. .claude/CLAUDE.md, RULES.md (fill `{{LANGUAGE}}`), DECISIONS.md, .gitignore (merge: add missing lines)
 3. CLAUDE.md LAST of the text files: fill `{{PROJECT}}`, `{{PURPOSE}}` and `{{DOMAIN_RULE}}` (from turn 2; delete the line if none). Must stay <=1800 chars AND <=5632 bytes (`<PY> .claude/hooks/helpers.py capcheck CLAUDE.md`). Existing CLAUDE.md: keep its rules, append only missing ones, say what changed.
 4. Settings, after 1-3 exist (back up an existing settings.json first):
-`<PY> "<KIT>/payload/.claude/hooks/helpers.py" merge "<KIT>/templates/settings.template.json" "<W>/.claude/settings.json" --hook-dir "<W>/.claude/hooks" --py "<PY>"`
-Adds three hooks (guard, auto_handoff, handoff_inject), deny rules once, re-run safe, keeps other settings. Re-run if the folder moves. Mid-session rule reload is UNVERIFIED: tell the user to restart.
+`<PY> "<KIT>/payload/.claude/hooks/helpers.py" merge "<KIT>/templates/settings.template.json" "<W>/.claude/settings.json" --hook-dir '$CLAUDE_PROJECT_DIR/.claude/hooks' --py "<PY>"` (literal `$CLAUDE_PROJECT_DIR`: the folder may move or be cloned)
+Adds three hooks (guard, auto_handoff, handoff_inject), deny rules once, re-run safe, keeps other settings. Mid-session rule reload is UNVERIFIED: tell the user to restart.
 5. Token savers, last (failure: say so, go on). Plugins P = `DietrichGebert/ponytail`, `JuliusBrussee/caveman`, N = name after /: `claude plugin marketplace add P --scope project`; `claude plugin install N@N --scope project`. graphify: skip if `<PY> -m graphify --help` works; else `<PY> -m pip install graphifyy`, `<PY> -m graphify install --platform claude` (shared ~/.claude/skills; say so). Restart needed.
 Edit ./.gitignore with the Write/Edit tools, never Bash. Fill or delete every placeholder. Prefix DECISIONS lines with `[topic]` (`[all]` if common); format: blueprint/process.md. Topic folders are NOT created here (skill `new-topic` does that on request).
 

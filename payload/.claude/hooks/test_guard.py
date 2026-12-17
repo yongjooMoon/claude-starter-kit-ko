@@ -632,6 +632,12 @@ def test_graphify_cli_version_parse():
     assert handoff_inject._first_ver("graphify 0.9.130\n  warning: x 1.2\n") =="0.9.130" and handoff_inject._first_ver("") is None
 
 
+def test_merge_keeps_project_dir_variable():
+    tpl = {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "{{PY}} \"{{HOOK_DIR}}/x.py\""}]}]}}
+    out = helpers.merge_settings({}, tpl, "python", "$CLAUDE_PROJECT_DIR/.claude/hooks")
+    assert out["hooks"]["Stop"][0]["hooks"][0]["command"] == 'python "$CLAUDE_PROJECT_DIR/.claude/hooks/x.py"'
+
+
 def test_updates_off_switch():
     import handoff_inject
     os.environ["CLAUDE_AUTO_UPDATE"] = "0"

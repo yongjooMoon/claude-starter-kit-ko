@@ -11,7 +11,7 @@
    Folders made by an older kit fail verify with 'missing file: RULES.md' or a missing hook. Fix: re-run the bootstrap; step 4 merges and backs up.
 2. `<PY> .claude/hooks/test_guard.py` prints "N/N passed" (kit-file checks print SKIP there; that is expected). `wc -c` on agents and skills.
 3. settings.json parses (`<PY> -c "import json;json.load(open('.claude/settings.json'))"`), has no `{{`, each of the three hook
-   commands (guard, auto_handoff, handoff_inject) appears exactly once, and the paths they name exist.
+   commands (guard, auto_handoff, handoff_inject) appears exactly once, and each names `$CLAUDE_PROJECT_DIR/.claude/hooks/<script>`, which exists under <W> (verified: a hook with a missing absolute path blocks every Bash call).
 4. `.claude/hooks/*_err.log` do not exist or are empty. `helpers.py selftest "<W>"` prints `hook alive:` for all three hooks.
 5. Live hook test (the payload goes in a file because the hook would block a command that spells it out): write
    `.claude/hooks/payload.tmp` with the Write tool containing
