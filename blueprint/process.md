@@ -11,7 +11,7 @@ Risks: <one line or none>
 Wait for "1" or "ok". Ask one question per message (never a list of questions). Skip plans for small tasks: one file, a typo, a read-only question, a clearly stated action.
 
 ## Important work
-Money, publishing, sending, >2 files, deploy, hard to undo: roles (planner, developer, reviewer, tester, deployer) are mandatory only for >2 files, public text, money/data logic or pre-deploy; else act directly. One fresh reviewer; a second only for public text or money.
+Money, publishing, sending, >2 files, deploy, hard to undo: roles (planner, developer, tester, deployer) are mandatory only for >2 files, public text, money/data logic or pre-deploy; else act directly. A fresh second check (skill `double-check`) only for public text or money.
 A second check lowers risk; it does not prove correctness. Tell the user to look at the real result.
 
 ## Report format
@@ -38,7 +38,7 @@ default when the user chose another option.
 Asked/answered block (one line per question, all three fields):
 `Q<n>: <short question> | reply: "<raw user text>" | chose: <option text> [default|user]`.
 Unclear reply twice (e.g. "hmm"): apply option 1 and write Q<n>: <q> | reply: "hmm" | chose: option 1 applied, reply unclear [user]. This is the only case where [user] sits next to the default option; the user did not choose another option.
-`helpers.py verify` checks fields and tags; whether `chose` matches the number is a reviewer comparison.
+`helpers.py verify` checks fields and tags; whether `chose` matches the number is a tester comparison.
 If a new instruction contradicts one: "This conflicts with <decision>. 1 keep old 2 change it", then update the file.
 A new, evidence-backed problem is reported once, then dropped.
 

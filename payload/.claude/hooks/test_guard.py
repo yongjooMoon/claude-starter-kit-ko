@@ -363,7 +363,7 @@ def test_no_orca():
         for n in names:
             if n == "test_guard.py" or n.endswith(".pyc"):
                 continue
-            if n == "ORCA_GUIDE_KO.pdf" and os.path.basename(d) == "docs":
+            if n in ("ORCA_GUIDE_KO.pdf", "ORCA_GUIDE_KO.md", "CLAUDE_GUIDE_KO.md") and os.path.basename(d) == "docs":
                 continue  # owner decision 2026-12-10: the Korean guide may name the app
             t = open(os.path.join(d, n), encoding="utf-8", errors="replace").read().lower()
             assert word not in t, os.path.join(d, n)

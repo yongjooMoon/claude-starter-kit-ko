@@ -23,8 +23,8 @@ Claude asks at most 3 questions, creates the files, and checks its own work. Exi
 - Ledger: one line per finished task, readable by every session.
 
 ## Docs (Korean)
-- `docs/CLAUDE_GUIDE_KO.pdf` full guide, `docs/CHEATSHEET_KO.md`, `docs/QA_KO.md`, plus a PDF guide for the desktop app in `docs/`.
-- Self-test of the hook: `py -3 payload/.claude/hooks/test_guard.py` (expects `60/60 passed`).
+- `docs/CLAUDE_GUIDE_KO.md` (also `.pdf`): how to instruct Claude. The desktop-app guide with screenshots sits next to it in `docs/` (`.md` and `.pdf`). Also `docs/CHEATSHEET_KO.md` and `docs/QA_KO.md`.
+- Self-test of the hook: `py -3 payload/.claude/hooks/test_guard.py` (expects every test to pass).
 
 ## Limits
 The safety hook blocks common risky paths only, not all. Keep important keys elsewhere. Use at your own risk.

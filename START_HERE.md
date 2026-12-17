@@ -23,4 +23,4 @@ A short Korean cheat sheet is in docs/CHEATSHEET_KO.md and Q&A in docs/QA_KO.md.
 - "키트 폴더" = 이 폴더(압축을 푼 폴더)입니다. "경로" = 폴더 주소입니다. 탐색기에서 폴더를 열고 주소창을 복사하면 됩니다.
 - 위 명령의 `<PATH TO THIS KIT FOLDER>` 자리에 그 주소를 붙여넣으세요.
 - Claude가 "python이 없다"고 하면 "파이썬 설치 방법을 단계별로 알려줘"라고 말하세요.
-- 자세한 사용법은 docs/CLAUDE_GUIDE_KO.pdf를 보세요.
+- 화면 사진이 있는 자세한 사용법은 docs 폴더의 "시작 키트" 안내서(GUIDE_KO)와 CLAUDE_GUIDE_KO.md를 보세요.
